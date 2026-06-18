@@ -16,5 +16,5 @@ export const CATEGORIES = [
   { id: 'meridian', label: '3D 经络', icon: 'Accessibility', color: 'bg-primary/10', iconColor: 'text-primary' },
   { id: 'encyclopedia', label: '本草百科', icon: 'Leaf', color: 'bg-secondary/10', iconColor: 'text-secondary' },
   { id: 'formula', label: '经典方剂', icon: 'Book', color: 'bg-tertiary/10', iconColor: 'text-tertiary' },
-  { id: 'lecture', label: '名医讲堂', icon: 'PlayCircle', color: 'bg-primary-container/20', iconColor: 'text-on-primary-container' },
+  { id: 'lecture', label: '名医妙招', icon: 'Sparkles', color: 'bg-primary-container/20', iconColor: 'text-on-primary-container' },
 ];

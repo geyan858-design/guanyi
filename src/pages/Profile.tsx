@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import * as Icons from 'lucide-react';
 import { cn } from '../lib/utils';
 import { getProfileStats } from '../data/userActions';
+import { readAppSettings } from '../data/appSettings';
 import { LocalOnlyHint } from '../components/LocalOnlyHint';
 import { useAuth } from '../contexts/AuthContext';
 
@@ -16,8 +17,10 @@ const Profile: React.FC = () => {
   });
 
   const displayName = user?.user_metadata?.full_name as string | undefined;
+  const localDisplayName = readAppSettings().profile.displayName.trim();
   const nickname =
     displayName?.trim() ||
+    localDisplayName ||
     (user?.email ? user.email.split('@')[0] : null) ||
     '访客';
 
@@ -131,21 +134,31 @@ const Profile: React.FC = () => {
       {/* Menu List */}
       <section className="space-y-2">
         {[
-          { label: '我的收藏', icon: 'Heart', color: 'text-secondary' },
-          { label: '智能药箱', icon: 'Package', color: 'text-primary' },
-          { label: '实践记录', icon: 'Calendar', color: 'text-tertiary' },
-          { label: '系统设置', icon: 'Settings', color: 'text-outline' },
-        ].map(item => (
-          <div key={item.label} className="flex items-center justify-between p-5 bg-surface-container-low rounded-xl border border-outline-variant/5 hover:bg-surface-container-high transition-colors cursor-pointer group">
-            <div className="flex items-center gap-4">
-              <div className={cn("w-10 h-10 rounded-lg bg-white flex items-center justify-center shadow-sm", item.color)}>
-                {(Icons as any)[item.icon] && React.createElement((Icons as any)[item.icon], { size: 20 })}
+          { label: '我的妙招', icon: 'Sparkles', color: 'text-primary', path: '/profile/doctor-tips' },
+          { label: '我的收藏', icon: 'Heart', color: 'text-secondary', path: null },
+          { label: '智能药箱', icon: 'Package', color: 'text-primary', path: '/medicine-box' },
+          { label: '实践记录', icon: 'Calendar', color: 'text-tertiary', path: '/practice' },
+          { label: '系统设置', icon: 'Settings', color: 'text-outline', path: '/profile/settings' },
+        ].map((item) => {
+          const inner = (
+            <div className="flex items-center justify-between p-5 bg-surface-container-low rounded-xl border border-outline-variant/5 hover:bg-surface-container-high transition-colors cursor-pointer group">
+              <div className="flex items-center gap-4">
+                <div className={cn('w-10 h-10 rounded-lg bg-white flex items-center justify-center shadow-sm', item.color)}>
+                  {(Icons as any)[item.icon] && React.createElement((Icons as any)[item.icon], { size: 20 })}
+                </div>
+                <span className="font-bold font-serif text-on-surface">{item.label}</span>
               </div>
-              <span className="font-bold font-serif text-on-surface">{item.label}</span>
+              <Icons.ChevronRight className="text-outline group-hover:text-on-surface transition-colors" size={20} />
             </div>
-            <Icons.ChevronRight className="text-outline group-hover:text-on-surface transition-colors" size={20} />
-          </div>
-        ))}
+          );
+          return item.path ? (
+            <Link key={item.label} to={item.path}>
+              {inner}
+            </Link>
+          ) : (
+            <div key={item.label}>{inner}</div>
+          );
+        })}
       </section>
 
       {/* Calligraphy Quote */}

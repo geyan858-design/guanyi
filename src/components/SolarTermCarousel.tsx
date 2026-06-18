@@ -1,4 +1,4 @@
-import React, { useCallback, useLayoutEffect, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { motion } from 'motion/react';
 import * as Icons from 'lucide-react';
 import {
@@ -10,10 +10,11 @@ import {
   SOLAR_TERMS_ORDER,
   type SolarTerm,
 } from '../data/solarTerms';
+import { fetchSolarTermBackgrounds, getLocalSolarTermBackgroundUrl } from '../data/solarTermsLoad';
 import { SolarTermDetailDialog } from './SolarTermDetailDialog';
 import { cn } from '../lib/utils';
 
-const HERO_BG =
+const FALLBACK_BG =
   'https://lh3.googleusercontent.com/aida-public/AB6AXuBwV2drnDhyDHKEzTaaAyrHIdp7tnXmirnKdP-uEUqTyYDpepHkd2JZ_iWUsA8kbJOrJcBvFGQQ8dkqnTHdEspf1AKQORShBpHNHazHRZZO0Y3APBC2LTit1Zu4fGAQ3Q8ygu7PPvMbo7CX3CB76eYJPddLnMKiCJC4QYh9-COmwOEfYAPFIZYlj79Gt1WYZYuboylWh5Wwp53JwUE3eqhPa24TmS-fUUPqPEXNkQa5Z5SFKFabJIFbmNsASMPOGrRyUNXwvles4Mmn';
 
 function seasonBadge(index: number) {
@@ -37,6 +38,17 @@ export const SolarTermCarousel: React.FC = () => {
   const todayRangeLabel = formatSolarTermRangeLabel(getSolarTermRangeForDate());
   const [activeIndex, setActiveIndex] = useState(todayIndex);
   const [detail, setDetail] = useState<SolarTerm | null>(null);
+  const [backgrounds, setBackgrounds] = useState<Record<number, string | null>>(() => {
+    const initial: Record<number, string | null> = {};
+    for (const term of SOLAR_TERMS_ORDER) {
+      initial[term.index] = getLocalSolarTermBackgroundUrl(term.index);
+    }
+    return initial;
+  });
+
+  useEffect(() => {
+    fetchSolarTermBackgrounds().then(({ backgrounds: urls }) => setBackgrounds(urls));
+  }, []);
 
   const scrollToIndex = useCallback((i: number) => {
     const root = scrollRef.current;
@@ -94,7 +106,12 @@ export const SolarTermCarousel: React.FC = () => {
                 className="min-w-full shrink-0 snap-center snap-always h-64 relative overflow-hidden bg-surface-container-low flex items-center justify-between p-8 group"
               >
                 <div className="absolute inset-0 z-0 opacity-40">
-                  <img className="w-full h-full object-cover" alt="" referrerPolicy="no-referrer" src={HERO_BG} />
+                  <img
+                    className="w-full h-full object-cover"
+                    alt=""
+                    referrerPolicy="no-referrer"
+                    src={backgrounds[term.index] ?? FALLBACK_BG}
+                  />
                 </div>
                 <button
                   type="button"

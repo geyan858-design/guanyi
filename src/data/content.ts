@@ -1,4 +1,10 @@
 import { supabase } from '../lib/supabaseClient';
+import { RECIPES_CATALOG, resolveRecipeImageUrl } from './recipesCatalog';
+import { PRACTICE_TASKS } from './practiceCenter';
+import { fetchPracticeCenter } from './practiceCenterLoad';
+import { fetchMessagesFromCloud, getLocalMessages } from './messagesLoad';
+import { fetchMedicineBox, getLocalMedicineBox } from './medicineBoxLoad';
+import { getSolarTermIndexForDate } from './solarTerms';
 
 export interface HerbItem {
   id: string;
@@ -18,9 +24,18 @@ export interface HerbItem {
 
 export interface RecipeItem {
   id: string;
+  slug: string;
   name: string;
   tag: string;
+  tags: string[];
   img: string;
+  summary: string;
+  description: string;
+  ingredients: string[];
+  steps: string[];
+  durationMinutes: number;
+  servings: string;
+  nature: string;
 }
 
 export interface MessageItem {
@@ -29,6 +44,7 @@ export interface MessageItem {
   title: string;
   time: string;
   content: string;
+  linkPath?: string;
 }
 
 export interface PracticeTask {
@@ -43,7 +59,12 @@ export interface MedicineItem {
   name: string;
   spec: string;
   tag: string;
+  effect?: string;
   category: string;
+  batchNo?: string;
+  expiryLabel?: string;
+  expiryStatus?: 'safe' | 'expiring' | 'expired';
+  description?: string;
 }
 
 export const fallbackHerbs: HerbItem[] = [
@@ -89,66 +110,38 @@ export const fallbackHerbs: HerbItem[] = [
   },
 ];
 
-export const fallbackRecipes: RecipeItem[] = [
-  {
-    id: 'recipe-gouqi-zhou',
-    name: '枸杞菊花养肝粥',
-    tag: '本周主推',
-    img: 'https://lh3.googleusercontent.com/aida-public/AB6AXuAreqo9rcc_O780IgM258lh_ApJr38X-dGgC3JKbbh83H1HsV9fTScZ0ZhEXhtcRBXe6gPPzYUv5uoK-pLEaXf4CFkBDkAn1PJkMgEYzbudF40lKqs2yf_Jd3qLRC6rBnhgtsE4h1Q_C9Mw9RNdlg_IIv7f6kInulhS1SxjZei-7cS_MV-ZNNhkjN5GGEI5WPcD71yzuGXEary8yXjp4aN6CrNfDvqfW8XSE6i3THI2bnmejsNrKnxn3oLB-q168201mqAZ_F5VhlnK',
-  },
-  {
-    id: 'recipe-chun-doufu',
-    name: '香椿拌豆腐',
-    tag: '时令',
-    img: 'https://lh3.googleusercontent.com/aida-public/AB6AXuA2Y6nQnZ7F3x8ioCjB18-cAkwylNKmNYIcPiJCi47l5zGc5v0Va-_hrPe7KGEJPTZDP6Mtx7oTFH-rFP7NXu0aDWUiwTjnNSAw-RIgjBbNfohs8XysfOm8ZduBoxyq3zbYjTYv8HHEeQxnanQYwKfhlzKK2F36xYpyWm9dNIfsNHNxinVCYTUT6f5l_OHeblihc6Do9sWvkXN1S62LUqMsNPi8pc_Aj12jj0ORYj2hGNH7iOG5mOpWdRKCcSIoDKPj26nyeWLnPkq6',
-  },
-  {
-    id: 'recipe-shanyao-hongzao',
-    name: '山药红枣汤',
-    tag: '健脾',
-    img: 'https://lh3.googleusercontent.com/aida-public/AB6AXuBap6z0A2zYAzN8RKrAYumgO5GXdRAVnh6Uzf5Qd5G9FofU5_VbVkbxqggwKKKbZ_gJhiMP8nfdf-QrjL7jtVpaBXXh5hsZjSt24JzN2O_v_DbQvu9vN9N0CS_kxWxxGwmVpjBZPjG_oo_8RBcKyfEvv4pmib3_2ZYboxdOtGNsjzhjnIfd08ogadX9W9MmhG0VB04CpnI1xcyB4xssxqfIjy6bLV5YuFW1OHqM8NOVHckYPv_QNRoHgQjvAOS7J5TUNWyB2l5w2Hn1',
-  },
-];
+function catalogToRecipeItem(r: (typeof RECIPES_CATALOG)[number]): RecipeItem {
+  return {
+    id: r.id,
+    slug: r.slug,
+    name: r.name,
+    tag: r.tag,
+    tags: r.tags,
+    img: r.img,
+    summary: r.summary,
+    description: r.description,
+    ingredients: r.ingredients,
+    steps: r.steps,
+    durationMinutes: r.durationMinutes,
+    servings: r.servings,
+    nature: r.nature,
+  };
+}
 
-export const fallbackMessages: MessageItem[] = [
-  {
-    id: 'msg-1',
-    type: '养生提醒',
-    title: '养生提醒',
-    time: '今天 · 05:15',
-    content: '卯时已到，宜饮温水。大肠经当令，此刻晨起空腹饮水可润燥利肠。',
-  },
-  {
-    id: 'msg-2',
-    type: '系统通知',
-    title: '系统通知',
-    time: '昨天 · 10:30',
-    content: '「惊蛰」专题已更新。点击探索春日养肝之道。',
-  },
-  {
-    id: 'msg-3',
-    type: '社区互动',
-    title: '社区互动',
-    time: '3月12日 · 18:45',
-    content: '林小小点赞了你的食谱「归元补血汤」。',
-  },
-];
+export const fallbackRecipes: RecipeItem[] = RECIPES_CATALOG.map(catalogToRecipeItem);
 
-export const fallbackPracticeTasks: PracticeTask[] = [
-  { id: 'p1', period: 'morning', title: '叩齿三十六次', subtitle: '36 次' },
-  { id: 'p2', period: 'morning', title: '梳头一百次', subtitle: '100 次' },
-  { id: 'p3', period: 'noon', title: '子午觉（小憩 15 分钟）' },
-  { id: 'p4', period: 'noon', title: '按揉内关穴' },
-  { id: 'p5', period: 'evening', title: '慢走' },
-  { id: 'p6', period: 'evening', title: '温水泡脚' },
-];
+export const fallbackMessages: MessageItem[] = getLocalMessages();
 
-export const fallbackMedicineItems: MedicineItem[] = [
-  { id: 'm1', name: '板蓝根', spec: '10g × 12袋', tag: '清热', category: '内服' },
-  { id: 'm2', name: '感冒灵', spec: '9片 × 2板', tag: '抗病毒', category: '内服' },
-  { id: 'm3', name: '枸杞子', spec: '500g 散装', tag: '补益', category: '慢病' },
-  { id: 'm4', name: '六味地黄', spec: '200丸', tag: '滋阴补肾', category: '慢病' },
-];
+export const fallbackPracticeTasks: PracticeTask[] = PRACTICE_TASKS.map((t) => ({
+  id: t.id,
+  period: t.period,
+  title: t.title,
+  subtitle: t.subtitle,
+}));
+
+export const fallbackMedicineItems: MedicineItem[] = getLocalMedicineBox(
+  getSolarTermIndexForDate()
+).items;
 
 const textOr = (value: unknown, fallback: string) =>
   typeof value === 'string' && value.trim().length > 0 ? value : fallback;
@@ -259,7 +252,11 @@ export async function fetchRecipes(): Promise<ContentFetchResult<RecipeItem[]>> 
   if (!supabase) {
     return { items: fallbackRecipes, fetchError: null, usedFallback: true };
   }
-  const { data, error } = await supabase.from('recipes').select('*').limit(20);
+  const { data, error } = await supabase
+    .from('recipes')
+    .select('*')
+    .order('sort_order', { ascending: true })
+    .limit(20);
   if (error) {
     return { items: fallbackRecipes, fetchError: error.message, usedFallback: true };
   }
@@ -267,85 +264,60 @@ export async function fetchRecipes(): Promise<ContentFetchResult<RecipeItem[]>> 
     return { items: fallbackRecipes, fetchError: null, usedFallback: true };
   }
   return {
-    items: data.map((row: any, index) => ({
-      id: String(row.id ?? row.slug ?? `recipe-${index}`),
-      name: textOr(row.name ?? row.title, '未命名食谱'),
-      tag: textOr(row.tag ?? row.category, '食疗'),
-      img: textOr(row.image_url ?? row.img, fallbackRecipes[index % fallbackRecipes.length].img),
-    })),
+    items: data.map((row: any, index) => {
+      const slug = String(row.slug ?? row.id ?? `recipe-${index}`);
+      const local = RECIPES_CATALOG.find((r) => r.slug === slug);
+      const tags = Array.isArray(row.tags) ? row.tags : local?.tags ?? [textOr(row.tag, '食疗')];
+      return {
+        id: slug,
+        slug,
+        name: textOr(row.name ?? row.title, '未命名食谱'),
+        tag: textOr(row.tag ?? row.category, tags[0] ?? '食疗'),
+        tags,
+        img: resolveRecipeImageUrl(slug, row.image_url ?? row.img),
+        summary: textOr(row.summary, local?.summary ?? ''),
+        description: textOr(row.description, local?.description ?? ''),
+        ingredients: Array.isArray(row.ingredients) ? row.ingredients : (local?.ingredients ?? []),
+        steps: Array.isArray(row.steps) ? row.steps : (local?.steps ?? []),
+        durationMinutes: Number(row.duration_minutes ?? local?.durationMinutes ?? 30),
+        servings: textOr(row.servings, local?.servings ?? '2 人份'),
+        nature: textOr(row.nature, local?.nature ?? '性平'),
+      };
+    }),
     fetchError: null,
     usedFallback: false,
   };
 }
 
 export async function fetchMessages(): Promise<ContentFetchResult<MessageItem[]>> {
-  if (!supabase) {
-    return { items: fallbackMessages, fetchError: null, usedFallback: true };
-  }
-  const { data, error } = await supabase.from('messages').select('*').limit(30);
-  if (error) {
-    return { items: fallbackMessages, fetchError: error.message, usedFallback: true };
-  }
-  if (!data || data.length === 0) {
-    return { items: fallbackMessages, fetchError: null, usedFallback: true };
-  }
+  const res = await fetchMessagesFromCloud();
   return {
-    items: data.map((row: any, index) => ({
-      id: String(row.id ?? `msg-${index}`),
-      type: (row.type as MessageItem['type']) ?? '系统通知',
-      title: textOr(row.title ?? row.type, '消息通知'),
-      time: textOr(row.time_label ?? row.time, '刚刚'),
-      content: textOr(row.content ?? row.description, '暂无内容'),
-    })),
-    fetchError: null,
-    usedFallback: false,
+    items: res.items as MessageItem[],
+    fetchError: res.fetchError,
+    usedFallback: res.usedFallback,
   };
 }
 
 export async function fetchPracticeTasks(): Promise<ContentFetchResult<PracticeTask[]>> {
-  if (!supabase) {
-    return { items: fallbackPracticeTasks, fetchError: null, usedFallback: true };
-  }
-  const { data, error } = await supabase.from('practice_tasks').select('*').limit(50);
-  if (error) {
-    return { items: fallbackPracticeTasks, fetchError: error.message, usedFallback: true };
-  }
-  if (!data || data.length === 0) {
-    return { items: fallbackPracticeTasks, fetchError: null, usedFallback: true };
-  }
+  const res = await fetchPracticeCenter(getSolarTermIndexForDate());
   return {
-    items: data.map((row: any, index) => ({
-      id: String(row.id ?? `task-${index}`),
-      period: (row.period as PracticeTask['period']) ?? 'morning',
-      title: textOr(row.title, '未命名任务'),
-      subtitle: typeof row.subtitle === 'string' ? row.subtitle : undefined,
+    items: res.data.tasks.map((t) => ({
+      id: t.id,
+      period: t.period,
+      title: t.title,
+      subtitle: t.subtitle,
     })),
-    fetchError: null,
-    usedFallback: false,
+    fetchError: res.fetchError,
+    usedFallback: res.usedFallback,
   };
 }
 
 export async function fetchMedicineItems(): Promise<ContentFetchResult<MedicineItem[]>> {
-  if (!supabase) {
-    return { items: fallbackMedicineItems, fetchError: null, usedFallback: true };
-  }
-  const { data, error } = await supabase.from('medicine_items').select('*').limit(50);
-  if (error) {
-    return { items: fallbackMedicineItems, fetchError: error.message, usedFallback: true };
-  }
-  if (!data || data.length === 0) {
-    return { items: fallbackMedicineItems, fetchError: null, usedFallback: true };
-  }
+  const res = await fetchMedicineBox(getSolarTermIndexForDate());
   return {
-    items: data.map((row: any, index) => ({
-      id: String(row.id ?? `med-${index}`),
-      name: textOr(row.name, '未命名药品'),
-      spec: textOr(row.spec ?? row.specification, '规格待补充'),
-      tag: textOr(row.tag ?? row.effect, '常备'),
-      category: textOr(row.category, '内服'),
-    })),
-    fetchError: null,
-    usedFallback: false,
+    items: res.data.items,
+    fetchError: res.fetchError,
+    usedFallback: res.usedFallback,
   };
 }
 

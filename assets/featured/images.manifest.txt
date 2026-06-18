@@ -1,0 +1,5 @@
+# 今日精选 / 往期封面
+# id|本地图片路径
+spring-detox|D:\开发\guanyi 图片\时令每日精选+往期回顾\云雾.jpeg
+
+# 往期封面若未指定，脚本会自动使用 public/solar-terms/ 对应节气图

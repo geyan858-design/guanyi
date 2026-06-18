@@ -8,7 +8,17 @@
     "build": "vite build",
     "preview": "vite preview",
     "clean": "rimraf dist",
-    "lint": "tsc --noEmit"
+    "lint": "tsc --noEmit",
+    "herb-images": "tsx scripts/sync-herb-images.ts",
+    "herb-images:upload": "tsx scripts/sync-herb-images.ts --upload",
+    "meridian-images": "tsx scripts/sync-meridian-images.ts",
+    "solar-term-images": "tsx scripts/sync-solar-term-images.ts",
+    "classic-formulas": "tsx scripts/sync-classic-formulas.ts",
+    "daily-content": "tsx scripts/sync-daily-content.ts",
+    "practice-center": "tsx scripts/sync-practice-center.ts",
+    "messages-center": "tsx scripts/sync-messages-center.ts",
+    "medicine-box": "tsx scripts/sync-medicine-box.ts",
+    "deploy:kimi-chat": "tsx scripts/deploy-kimi-chat.ts"
   },
   "dependencies": {
     "@supabase/supabase-js": "^2.101.0",

@@ -1,0 +1,10 @@
+# 膳食工坊菜品图
+# slug|本地图片路径
+recipe-gouqi-zhou|D:\开发\guanyi 图片\时令每日精选+往期回顾\枸杞菊花养肝粥.jpeg
+recipe-chun-doufu|D:\开发\guanyi 图片\时令每日精选+往期回顾\香椿拌豆腐.jpeg
+recipe-shanyao-hongzao|D:\开发\guanyi 图片\时令每日精选+往期回顾\山药红枣汤.jpeg
+recipe-qingxin-sushi|D:\开发\guanyi 图片\时令每日精选+往期回顾\清心素食羹.jpeg
+recipe-wutang-oat|D:\开发\guanyi 图片\时令每日精选+往期回顾\无糖燕麦茯苓饼.jpeg
+recipe-huangqi-chicken|D:\开发\guanyi 图片\时令每日精选+往期回顾\黄芪党参炖鸡.jpeg
+recipe-rose-yiner|D:\开发\guanyi 图片\时令每日精选+往期回顾\玫瑰银耳羹.jpeg
+recipe-suanzaoren-zhou|D:\开发\guanyi 图片\时令每日精选+往期回顾\酸枣仁百合粥.jpeg

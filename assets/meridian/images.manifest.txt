@@ -1,0 +1,14 @@
+body1|D:\开发\guanyi 图片\3D经络图片\全身经络图.png
+body2|D:\开发\guanyi 图片\3D经络图片\全身经络图解2.png
+lung|D:\开发\guanyi 图片\3D经络图片\肺经.png
+large-intestine|D:\开发\guanyi 图片\3D经络图片\大肠经.png
+stomach|D:\开发\guanyi 图片\3D经络图片\胃经.png
+spleen|D:\开发\guanyi 图片\3D经络图片\脾经.png
+heart|D:\开发\guanyi 图片\3D经络图片\心经.png
+small-intestine|D:\开发\guanyi 图片\3D经络图片\小肠经.png
+bladder|D:\开发\guanyi 图片\3D经络图片\膀胱经.png
+kidney|D:\开发\guanyi 图片\3D经络图片\肾经.png
+pericardium|D:\开发\guanyi 图片\3D经络图片\心包经.png
+sanjiao|D:\开发\guanyi 图片\3D经络图片\三焦经.png
+gallbladder|D:\开发\guanyi 图片\3D经络图片\胆经.png
+liver|D:\开发\guanyi 图片\3D经络图片\肝经.png

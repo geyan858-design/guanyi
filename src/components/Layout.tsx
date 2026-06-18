@@ -1,5 +1,5 @@
 import React from 'react';
-import { NavLink } from 'react-router-dom';
+import { Link, NavLink } from 'react-router-dom';
 import * as Icons from 'lucide-react';
 import { NAV_ITEMS } from '../constants';
 import { cn } from '../lib/utils';
@@ -31,10 +31,18 @@ export const BottomNav: React.FC = () => {
   );
 };
 
-export const TopBar: React.FC<{ title?: string; showSearch?: boolean; showSettings?: boolean }> = ({ 
-  title = "观颐", 
+export const TopBar: React.FC<{
+  title?: string;
+  showSearch?: boolean;
+  searchHref?: string;
+  showSettings?: boolean;
+  settingsHref?: string;
+}> = ({
+  title = '观颐',
   showSearch = true,
-  showSettings = false
+  searchHref = '/search',
+  showSettings = false,
+  settingsHref = '/profile/settings',
 }) => {
   return (
     <header className="fixed top-0 w-full z-50 bg-background/80 backdrop-blur-md border-b border-outline-variant/15 shadow-sm shadow-on-primary-container/5 h-16 flex items-center justify-between px-6">
@@ -45,8 +53,16 @@ export const TopBar: React.FC<{ title?: string; showSearch?: boolean; showSettin
         </h1>
       </div>
       <div className="flex items-center gap-4">
-        {showSearch && <Icons.Search className="text-primary cursor-pointer hover:opacity-70 transition-opacity" size={24} />}
-        {showSettings && <Icons.Settings className="text-primary cursor-pointer hover:opacity-70 transition-opacity" size={24} />}
+        {showSearch && (
+          <Link to={searchHref} aria-label="搜索">
+            <Icons.Search className="text-primary cursor-pointer hover:opacity-70 transition-opacity" size={24} />
+          </Link>
+        )}
+        {showSettings && (
+          <Link to={settingsHref} aria-label="系统设置">
+            <Icons.Settings className="text-primary cursor-pointer hover:opacity-70 transition-opacity" size={24} />
+          </Link>
+        )}
         {!showSettings && !showSearch && <div className="w-6" />}
       </div>
     </header>

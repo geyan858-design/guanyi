@@ -1,0 +1,5 @@
+# 观颐 Supabase 本地/部署配置（Edge Functions 等）
+# 文档：https://supabase.com/docs/guides/functions
+
+[functions.kimi-chat]
+verify_jwt = false
